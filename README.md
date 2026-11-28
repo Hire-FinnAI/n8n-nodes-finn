@@ -32,7 +32,6 @@ The Finn node sets `usableAsTool`, so an n8n AI Agent can use it as a tool.
 - **Registry features:**
   - `v1_webhooks` for the Finn Trigger. Without it, activating a workflow fails with `webhooks_api_not_enabled`.
   - `v1_agent_build` for the agent dropdown. Without it the list is empty and the user pastes an agent ID or uses an expression.
-- **Backend release:** the `form.submitted` event comes from backend PR [hirefinnai/hirefinn-web-app-backend#637](https://github.com/hirefinnai/hirefinn-web-app-backend/pull/637), which is still a draft. Until it is live, Finn refuses an endpoint that lists `form.submitted`.
 - **Limits:**
   - Finn allows 5 webhook endpoints per org. Each active workflow with a Finn Trigger uses one, however many events it picks. While n8n listens for a test event it uses one more for a short time.
   - API rate limits: reads 300 per minute, writes 120 per minute. A 429 becomes a node error that says when to retry.
