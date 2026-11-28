@@ -4,7 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const crypto = require('crypto');
 const { FinnTrigger, shapeEvent } = require('../dist/nodes/FinnTrigger/FinnTrigger.node');
-const { signatureValid } = require('../dist/nodes/Finn/GenericFunctions');
+const { signatureValid, webhookHeader } = require('../dist/nodes/Finn/GenericFunctions');
 const { fakeContext, done } = require('./helpers');
 
 const node = new FinnTrigger();
@@ -193,4 +193,45 @@ test('signatureValid: tolerance, rotated secrets and junk headers', () => {
 	assert.equal(signatureValid(SECRET, 'garbage', body), false);
 	assert.equal(signatureValid(SECRET, sign(body), '{"a":2}'), false);
 	assert.equal(signatureValid(undefined, sign(body), body), false);
+});
+
+const runSigned = (headers) => {
+	const body = { event: 'contact.created', event_id: 'evt_9', data: { contact } };
+	const raw = JSON.stringify(body);
+	const ctx = fakeContext({
+		params: { events: ['contact.created'] },
+		staticData: { webhookSecret: SECRET },
+		webhook: { body, rawBody: Buffer.from(raw), headers: headers(sign(raw)) },
+	});
+	return node.webhook.call(ctx).then((out) => ({ out, ctx }));
+};
+
+test('webhook: neutral X-Webhook-Signature only runs the workflow', async () => {
+	const { out } = await runSigned((sig) => ({ 'x-webhook-signature': sig }));
+	assert.equal(out.workflowData[0][0].json.event, 'contact.created');
+});
+
+test('webhook: old X-Finn-Signature only still runs the workflow', async () => {
+	const { out } = await runSigned((sig) => ({ 'x-finn-signature': sig }));
+	assert.equal(out.workflowData[0][0].json.event, 'contact.created');
+});
+
+test('webhook: both headers run the workflow, and the neutral one wins', async () => {
+	const { out } = await runSigned((sig) => ({ 'x-webhook-signature': sig, 'x-finn-signature': sig }));
+	assert.equal(out.workflowData[0][0].json.event, 'contact.created');
+	const bad = await runSigned((sig) => ({ 'x-webhook-signature': sign('tampered', 'whsec_other'), 'x-finn-signature': sig }));
+	assert.deepEqual(bad.out, { noWebhookResponse: true });
+	assert.equal(bad.ctx.responseLog.status, 401);
+	// An empty neutral header falls back to the old one.
+	const empty = await runSigned((sig) => ({ 'x-webhook-signature': '', 'x-finn-signature': sig }));
+	assert.equal(empty.out.workflowData[0][0].json.event, 'contact.created');
+});
+
+test('webhookHeader: every kind, new name first, any case', () => {
+	for (const kind of ['signature', 'event', 'delivery', 'timestamp']) {
+		assert.equal(webhookHeader({ [`x-webhook-${kind}`]: 'new' }, kind), 'new');
+		assert.equal(webhookHeader({ [`X-Finn-${kind[0].toUpperCase()}${kind.slice(1)}`]: 'old' }, kind), 'old');
+		assert.equal(webhookHeader({ [`x-finn-${kind}`]: 'old', [`X-Webhook-${kind}`]: ['new'] }, kind), 'new');
+		assert.equal(webhookHeader({}, kind), undefined);
+	}
 });

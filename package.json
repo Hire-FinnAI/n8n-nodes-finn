@@ -1,6 +1,6 @@
 {
   "name": "n8n-nodes-finn",
-  "version": "0.1.1",
+  "version": "0.1.4",
   "description": "n8n community nodes for finn (hirefinn.ai): contacts, notes, Operator agents and instant webhook triggers through Finn's public API v1.",
   "keywords": [
     "n8n-community-node-package",

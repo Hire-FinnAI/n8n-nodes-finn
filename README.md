@@ -32,7 +32,6 @@ The Finn node sets `usableAsTool`, so an n8n AI Agent can use it as a tool.
 - **Registry features:**
   - `v1_webhooks` for the Finn Trigger. Without it, activating a workflow fails with `webhooks_api_not_enabled`.
   - `v1_agent_build` for the agent dropdown. Without it the list is empty and the user pastes an agent ID or uses an expression.
-- **Backend release:** the `form.submitted` event comes from backend PR [hirefinnai/hirefinn-web-app-backend#637](https://github.com/hirefinnai/hirefinn-web-app-backend/pull/637), which is still a draft. Until it is live, Finn refuses an endpoint that lists `form.submitted`.
 - **Limits:**
   - Finn allows 5 webhook endpoints per org. Each active workflow with a Finn Trigger uses one, however many events it picks. While n8n listens for a test event it uses one more for a short time.
   - API rate limits: reads 300 per minute, writes 120 per minute. A 429 becomes a node error that says when to retry.
@@ -42,7 +41,7 @@ The Finn node sets `usableAsTool`, so an n8n AI Agent can use it as a tool.
 - **Activating a workflow** creates one webhook endpoint for the chosen events, with a fresh `Idempotency-Key`. n8n stores the endpoint's ID and its `whsec_` secret in the workflow's static data.
 - **Deactivating** deletes the endpoint. A 404 (already deleted in Finn) counts as done.
 - **Changed settings:** if the events or the n8n webhook URL changed, the old endpoint is deleted before a new one is made, so no orphan uses up the 5-endpoint limit.
-- **Signatures:** each delivery's `X-Finn-Signature` (`t=<unix>,v1=<hex>`, HMAC-SHA256 of `${t}.${body}`) is checked against the raw body. The tolerance is 10 minutes, and rotated secrets are accepted. A delivery that does not match gets a 401 and does not run the workflow.
+- **Signatures:** each delivery's signature header (`X-Webhook-Signature`, or the older `X-Finn-Signature` until that name is retired; `t=<unix>,v1=<hex>`, HMAC-SHA256 of `${t}.${body}`) is checked against the raw body. The tolerance is 10 minutes, and rotated secrets are accepted. A delivery that does not match gets a 401 and does not run the workflow.
 - **Events not picked** (for example a test ping) are acknowledged and skipped.
 - **Duplicates:** Finn delivers at least once. To de-duplicate, use `event_id` (for forms, `submission_id`), for example with n8n's Remove Duplicates node.
 - **Form answers:** a public or embedded form that lands on a contact Finn already had (`trust: claimed_existing`) still triggers, with `answers_withheld: true` and no answers. Answers are visitor text, so treat them as untrusted.

@@ -111,7 +111,36 @@ export const flatContact = (c: unknown): IDataObject => {
 	};
 };
 
-/** Verifies X-Finn-Signature (t=<unix>,v1=<hex>[,v1=<hex>]) over `${t}.${body}` with the endpoint secret. */
+/** Webhook header names. Read these first. */
+export const WEBHOOK_HEADERS = {
+	signature: 'x-webhook-signature',
+	event: 'x-webhook-event',
+	delivery: 'x-webhook-delivery',
+	timestamp: 'x-webhook-timestamp',
+} as const;
+
+/** The older names for the same headers, sent alongside WEBHOOK_HEADERS until they are retired. */
+export const LEGACY_WEBHOOK_HEADERS = {
+	signature: 'x-finn-signature',
+	event: 'x-finn-event',
+	delivery: 'x-finn-delivery',
+	timestamp: 'x-finn-timestamp',
+} as const;
+
+const headerValue = (headers: IDataObject, name: string): string | undefined => {
+	for (const [k, v] of Object.entries(headers || {})) {
+		if (k.toLowerCase() !== name) continue;
+		const value = Array.isArray(v) ? v[0] : v;
+		if (value !== undefined && value !== null && value !== '') return String(value);
+	}
+	return undefined;
+};
+
+/** A webhook header from the request: the neutral X-Webhook-* name first, then the older X-Finn-* name. */
+export const webhookHeader = (headers: IDataObject, kind: keyof typeof WEBHOOK_HEADERS): string | undefined =>
+	headerValue(headers, WEBHOOK_HEADERS[kind]) ?? headerValue(headers, LEGACY_WEBHOOK_HEADERS[kind]);
+
+/** Verifies X-Webhook-Signature / X-Finn-Signature (t=<unix>,v1=<hex>[,v1=<hex>]) over `${t}.${body}` with the endpoint secret. */
 export const signatureValid = (
 	secret: string | undefined,
 	header: string | undefined,
