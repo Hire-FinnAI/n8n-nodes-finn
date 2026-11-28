@@ -42,7 +42,7 @@ The Finn node sets `usableAsTool`, so an n8n AI Agent can use it as a tool.
 - **Activating a workflow** creates one webhook endpoint for the chosen events, with a fresh `Idempotency-Key`. n8n stores the endpoint's ID and its `whsec_` secret in the workflow's static data.
 - **Deactivating** deletes the endpoint. A 404 (already deleted in Finn) counts as done.
 - **Changed settings:** if the events or the n8n webhook URL changed, the old endpoint is deleted before a new one is made, so no orphan uses up the 5-endpoint limit.
-- **Signatures:** each delivery's `X-Finn-Signature` (`t=<unix>,v1=<hex>`, HMAC-SHA256 of `${t}.${body}`) is checked against the raw body. The tolerance is 10 minutes, and rotated secrets are accepted. A delivery that does not match gets a 401 and does not run the workflow.
+- **Signatures:** each delivery's signature header (`X-Webhook-Signature`, or the older `X-Finn-Signature` until that name is retired; `t=<unix>,v1=<hex>`, HMAC-SHA256 of `${t}.${body}`) is checked against the raw body. The tolerance is 10 minutes, and rotated secrets are accepted. A delivery that does not match gets a 401 and does not run the workflow.
 - **Events not picked** (for example a test ping) are acknowledged and skipped.
 - **Duplicates:** Finn delivers at least once. To de-duplicate, use `event_id` (for forms, `submission_id`), for example with n8n's Remove Duplicates node.
 - **Form answers:** a public or embedded form that lands on a contact Finn already had (`trust: claimed_existing`) still triggers, with `answers_withheld: true` and no answers. Answers are visitor text, so treat them as untrusted.

@@ -9,7 +9,7 @@ import type {
 } from 'n8n-workflow';
 import { NodeConnectionTypes } from 'n8n-workflow';
 
-import { finnRequest, flatContact, signatureValid } from '../Finn/GenericFunctions';
+import { finnRequest, flatContact, signatureValid, webhookHeader } from '../Finn/GenericFunctions';
 
 // The trigger rides Finn's outbound webhooks: activating a workflow adds one webhook endpoint for the chosen events,
 // deactivating deletes it. The org needs the v1_webhooks feature and the key the admin:webhooks scope; Finn allows
@@ -184,10 +184,11 @@ export class FinnTrigger implements INodeType {
 		if (secret) {
 			const req = this.getRequestObject() as { rawBody?: Buffer | string };
 			const raw = req.rawBody !== undefined ? req.rawBody.toString() : JSON.stringify(body);
-			const header = this.getHeaderData()['x-finn-signature'] as string | undefined;
+			// Prefer X-Webhook-Signature; fall back to X-Finn-Signature until that name is retired.
+			const header = webhookHeader(this.getHeaderData() as IDataObject, 'signature');
 			if (!signatureValid(secret, header, raw)) {
 				const res = this.getResponseObject();
-				res.status(401).send('Invalid X-Finn-Signature').end();
+				res.status(401).send('Invalid X-Webhook-Signature').end();
 				return { noWebhookResponse: true };
 			}
 		}
