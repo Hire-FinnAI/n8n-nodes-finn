@@ -44,19 +44,19 @@ export const errorOf = (statusCode: number, raw: unknown): { code: string; messa
 	const obj = e && typeof e === 'object' ? e : undefined;
 	const code = (obj ? obj.code : e) || data.code || `http_${statusCode}`;
 	const message =
-		(obj ? obj.message : data.message) || (typeof e === 'string' ? e : '') || `AGNB answered ${statusCode}`;
+		(obj ? obj.message : data.message) || (typeof e === 'string' ? e : '') || `The API answered ${statusCode}`;
 	const requiredScope = obj && obj.required_scope ? String(obj.required_scope) : undefined;
 	return { code: String(code), message: String(message), requiredScope };
 };
 
 /** A plain-language hint for the Finn errors a workflow builder can fix themselves. */
 const hintFor = (statusCode: number, code: string, requiredScope?: string, retryAfter?: string): string | undefined => {
-	if (statusCode === 401) return 'Your AGNB API key was refused. Create a new key in AGNB › Settings › API keys.';
+	if (statusCode === 401) return 'Your API key was refused. Create a new key in your workspace under Settings › API keys.';
 	if (code === 'insufficient_scope')
-		return `Give the API key the ${requiredScope ? `\`${requiredScope}\`` : 'missing'} scope in Finn › Settings › API keys.`;
+		return `Give the API key the ${requiredScope ? `\`${requiredScope}\`` : 'missing'} scope in your workspace under Settings › API keys.`;
 	if (code === 'webhooks_api_not_enabled')
-		return 'Webhooks are not on for this AGNB workspace (feature v1_webhooks). Ask AGNB support to turn them on.';
-	if (statusCode === 429) return `AGNB rate limit reached. Retry after ${retryAfter || 60} seconds.`;
+		return 'Webhooks are not on for this workspace (feature v1_webhooks). Ask your workspace admin or support to turn them on.';
+	if (statusCode === 429) return `Rate limit reached. Retry after ${retryAfter || 60} seconds.`;
 	return undefined;
 };
 

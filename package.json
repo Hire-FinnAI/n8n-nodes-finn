@@ -1,7 +1,7 @@
 {
   "name": "n8n-nodes-finn",
-  "version": "0.1.4",
-  "description": "n8n community nodes for AGNB: contacts, notes, Operator agents and instant webhook triggers through the AGNB public API v1.",
+  "version": "0.1.5",
+  "description": "n8n community nodes for your workspace: contacts, notes, Operator agents and instant webhook triggers through the workspace public API v1.",
   "keywords": [
     "n8n-community-node-package",
     "finn",
