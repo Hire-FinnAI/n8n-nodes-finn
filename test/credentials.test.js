@@ -27,3 +27,10 @@ test('package.json n8n block points at the built files', () => {
 	for (const f of [...pkg.n8n.credentials, ...pkg.n8n.nodes]) assert.ok(fs.existsSync(path.join(__dirname, '..', f)), f);
 	assert.ok(fs.existsSync(path.join(__dirname, '..', 'dist/nodes/Finn/finn.svg')));
 });
+
+test('brand wave 3 P1: the API key placeholder shows wsk_live_ and names older finn_live_ keys; no prefix check', () => {
+	const key = new FinnApi().properties.find((p) => p.name === 'apiKey');
+	assert.match(key.placeholder, /^wsk_live_/);
+	assert.match(key.placeholder, /finn_live_/);
+	assert.equal(key.typeOptions.regex, undefined);
+});

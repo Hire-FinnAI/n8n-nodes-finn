@@ -24,7 +24,7 @@ export class FinnApi implements ICredentialType {
 			typeOptions: { password: true },
 			default: '',
 			required: true,
-			placeholder: 'finn_live_...',
+			placeholder: 'wsk_live_... (older keys: finn_live_...)',
 			description:
 				'Your workspace API key, from Settings › API keys in your workspace. Needs crm:read and crm:write, operator:write to start agents, and admin:webhooks for the trigger.',
 		},
