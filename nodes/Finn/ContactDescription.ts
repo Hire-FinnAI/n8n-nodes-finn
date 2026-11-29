@@ -38,7 +38,7 @@ const writableFields: INodeProperties[] = [
 		typeOptions: { multipleValues: true },
 		placeholder: 'Add Custom Field',
 		default: {},
-		description: 'Field keys as in AGNB › Settings › Fields, e.g. course = MSc Data Science',
+		description: 'Field keys as under Settings › Fields in your workspace, e.g. course = MSc Data Science',
 		options: [
 			{
 				name: 'field',
@@ -69,7 +69,7 @@ const writableFields: INodeProperties[] = [
 		name: 'stage',
 		type: 'string',
 		default: '',
-		description: 'The pipeline stage exactly as it appears in AGNB. AGNB refuses a move its stage rules do not allow.',
+		description: 'The pipeline stage exactly as it appears in your workspace. A move the stage rules do not allow is refused.',
 	},
 	{
 		displayName: 'Tags',
@@ -89,7 +89,7 @@ export const contactFields: INodeProperties[] = [
 		required: true,
 		default: '',
 		placeholder: '+919812345678',
-		description: 'With country code. AGNB matches existing contacts by phone.',
+		description: 'With country code. Existing contacts are matched by phone.',
 		displayOptions: show(['createOrUpdate']),
 	},
 	{
@@ -98,7 +98,7 @@ export const contactFields: INodeProperties[] = [
 		type: 'string',
 		required: true,
 		default: '',
-		description: 'The AGNB contact ID, e.g. contact_id from the AGNB Trigger',
+		description: 'The contact ID, e.g. contact_id from the Workspace Trigger',
 		displayOptions: show(['get', 'update']),
 	},
 	{

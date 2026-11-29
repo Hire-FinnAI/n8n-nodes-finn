@@ -39,14 +39,14 @@ export const patchBody = (fields: IDataObject): IDataObject => {
 
 export class Finn implements INodeType {
 	description: INodeTypeDescription = {
-		displayName: 'AGNB',
+		displayName: 'Workspace',
 		name: 'finn',
 		icon: 'file:finn.svg',
 		group: ['transform'],
 		version: 1,
 		subtitle: '={{$parameter["operation"] + ": " + $parameter["resource"]}}',
-		description: 'Work with contacts, notes and Operator agents in AGNB',
-		defaults: { name: 'AGNB' },
+		description: 'Work with contacts, notes and Operator agents in your workspace',
+		defaults: { name: 'Workspace' },
 		usableAsTool: true,
 		inputs: [NodeConnectionTypes.Main],
 		outputs: [NodeConnectionTypes.Main],

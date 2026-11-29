@@ -10,7 +10,7 @@ export const FINN_API_VERSION = '2026-11-01';
 export class FinnApi implements ICredentialType {
 	name = 'finnApi';
 
-	displayName = 'AGNB API';
+	displayName = 'Workspace API';
 
 	documentationUrl = 'https://hirefinn.ai';
 
@@ -24,16 +24,16 @@ export class FinnApi implements ICredentialType {
 			typeOptions: { password: true },
 			default: '',
 			required: true,
-			placeholder: 'finn_live_...',
+			placeholder: 'wsk_live_... (older keys: finn_live_...)',
 			description:
-				'An organization API key from AGNB › Settings › API keys. Needs crm:read and crm:write, operator:write to start agents, and admin:webhooks for the trigger.',
+				'Your workspace API key, from Settings › API keys in your workspace. Needs crm:read and crm:write, operator:write to start agents, and admin:webhooks for the trigger.',
 		},
 		{
 			displayName: 'Base URL',
 			name: 'baseUrl',
 			type: 'string',
 			default: 'https://api.hirefinn.ai/v1',
-			description: 'AGNB public API v1. Change it only for staging or a self-hosted gateway.',
+			description: 'The workspace public API v1. Change it only for staging or a self-hosted gateway.',
 		},
 	];
 
@@ -42,7 +42,9 @@ export class FinnApi implements ICredentialType {
 		properties: {
 			headers: {
 				Authorization: '=Bearer {{$credentials.apiKey}}',
-				'Finn-Version': FINN_API_VERSION,
+				// Neutral header name. The API still accepts Finn-Version, but a request that
+				// sends both with different values is refused, so only Api-Version is sent.
+				'Api-Version': FINN_API_VERSION,
 				Accept: 'application/json',
 			},
 		},
