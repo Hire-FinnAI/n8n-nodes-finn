@@ -42,7 +42,9 @@ export class FinnApi implements ICredentialType {
 		properties: {
 			headers: {
 				Authorization: '=Bearer {{$credentials.apiKey}}',
-				'Finn-Version': FINN_API_VERSION,
+				// Neutral header name. The API still accepts Finn-Version, but a request that
+				// sends both with different values is refused, so only Api-Version is sent.
+				'Api-Version': FINN_API_VERSION,
 				Accept: 'application/json',
 			},
 		},

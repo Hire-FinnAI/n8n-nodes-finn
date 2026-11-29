@@ -4,12 +4,14 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { FinnApi, FINN_API_VERSION } = require('../dist/credentials/FinnApi.credentials');
 
-test('credential sends the bearer key and Finn-Version, and tests with GET /contacts?page_size=1', () => {
+test('credential sends the bearer key and Api-Version (not Finn-Version), and tests with GET /contacts?page_size=1', () => {
 	const cred = new FinnApi();
 	assert.equal(cred.name, 'finnApi');
 	assert.equal(FINN_API_VERSION, '2026-11-01');
 	assert.equal(cred.authenticate.properties.headers.Authorization, '=Bearer {{$credentials.apiKey}}');
-	assert.equal(cred.authenticate.properties.headers['Finn-Version'], '2026-11-01');
+	assert.equal(cred.authenticate.properties.headers['Api-Version'], '2026-11-01');
+	assert.equal(cred.authenticate.properties.headers['Finn-Version'], undefined);
+	assert.equal(cred.authenticate.properties.headers['Finn-Org'], undefined);
 	assert.equal(cred.test.request.url, '/contacts');
 	assert.deepEqual(cred.test.request.qs, { page_size: 1 });
 	assert.match(cred.test.request.baseURL, /\$credentials\.baseUrl/);

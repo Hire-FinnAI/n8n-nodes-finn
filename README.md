@@ -19,7 +19,7 @@ Status: local only. Not pushed to any remote, not published to npm, not submitte
 | Finn | Note › Add | `POST /contacts/{id}/notes` |
 | Finn | Agent › Start Case | `POST /agents/{id}/cases` with `subject = {type: "contact", ref}`; agent list from `GET /agents` |
 
-The credential is an API key plus a base URL (default `https://api.hirefinn.ai/v1`). Every request sends `Authorization: Bearer finn_live_…` and `Finn-Version: 2026-11-01`. The credential test is `GET /contacts?page_size=1`.
+The credential is an API key plus a base URL (default `https://api.hirefinn.ai/v1`). Every request sends `Authorization: Bearer finn_live_…` and `Api-Version: 2026-11-01` (the API still accepts the older `Finn-Version` name). The credential test is `GET /contacts?page_size=1`.
 
 The Finn node sets `usableAsTool`, so an n8n AI Agent can use it as a tool.
 
