@@ -24,7 +24,7 @@ export class FinnApi implements ICredentialType {
 			typeOptions: { password: true },
 			default: '',
 			required: true,
-			placeholder: 'finn_live_...',
+			placeholder: 'wsk_live_... (older keys: finn_live_...)',
 			description:
 				'An organization API key from AGNB › Settings › API keys. Needs crm:read and crm:write, operator:write to start agents, and admin:webhooks for the trigger.',
 		},
