@@ -10,7 +10,7 @@ export const FINN_API_VERSION = '2026-11-01';
 export class FinnApi implements ICredentialType {
 	name = 'finnApi';
 
-	displayName = 'Finn API';
+	displayName = 'AGNB API';
 
 	documentationUrl = 'https://hirefinn.ai';
 
@@ -26,14 +26,14 @@ export class FinnApi implements ICredentialType {
 			required: true,
 			placeholder: 'finn_live_...',
 			description:
-				'An organization API key from Finn › Settings › API keys. Needs crm:read and crm:write, operator:write to start agents, and admin:webhooks for the trigger.',
+				'An organization API key from AGNB › Settings › API keys. Needs crm:read and crm:write, operator:write to start agents, and admin:webhooks for the trigger.',
 		},
 		{
 			displayName: 'Base URL',
 			name: 'baseUrl',
 			type: 'string',
 			default: 'https://api.hirefinn.ai/v1',
-			description: 'Finn public API v1. Change it only for staging or a self-hosted gateway.',
+			description: 'AGNB public API v1. Change it only for staging or a self-hosted gateway.',
 		},
 	];
 

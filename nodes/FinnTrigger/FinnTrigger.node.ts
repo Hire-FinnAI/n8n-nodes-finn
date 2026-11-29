@@ -72,14 +72,14 @@ export const shapeEvent = (body: IDataObject): IDataObject => {
 
 export class FinnTrigger implements INodeType {
 	description: INodeTypeDescription = {
-		displayName: 'Finn Trigger',
+		displayName: 'AGNB Trigger',
 		name: 'finnTrigger',
 		icon: 'file:finn.svg',
 		group: ['trigger'],
 		version: 1,
 		subtitle: '={{$parameter["events"].join(", ")}}',
-		description: 'Starts the workflow when contacts, leads or form submissions happen in Finn',
-		defaults: { name: 'Finn Trigger' },
+		description: 'Starts the workflow when contacts, leads or form submissions happen in AGNB',
+		defaults: { name: 'AGNB Trigger' },
 		inputs: [],
 		outputs: [NodeConnectionTypes.Main],
 		credentials: [{ name: 'finnApi', required: true }],
@@ -98,12 +98,12 @@ export class FinnTrigger implements INodeType {
 				type: 'multiOptions',
 				required: true,
 				default: ['contact.created'],
-				description: 'One Finn webhook endpoint carries all chosen events. Finn allows 5 endpoints per workspace.',
+				description: 'One AGNB webhook endpoint carries all chosen events. AGNB allows 5 endpoints per workspace.',
 				options: [
 					{
 						name: 'Contact Created',
 						value: 'contact.created',
-						description: 'A contact was created in Finn',
+						description: 'A contact was created in AGNB',
 					},
 					{
 						name: 'Contact Stage Changed',

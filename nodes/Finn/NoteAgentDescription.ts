@@ -19,7 +19,7 @@ export const noteFields: INodeProperties[] = [
 		type: 'string',
 		required: true,
 		default: '',
-		description: 'The Finn contact the note goes on',
+		description: 'The AGNB contact the note goes on',
 		displayOptions: { show: { resource: ['note'], operation: ['add'] } },
 	},
 	{
@@ -45,7 +45,7 @@ export const agentOperations: INodeProperties[] = [
 			{
 				name: 'Start Case',
 				value: 'startCase',
-				description: 'Start a Finn Operator agent for a contact, e.g. a follow-up or speed-to-lead agent',
+				description: 'Start an AGNB Operator agent for a contact, e.g. a follow-up or speed-to-lead agent',
 				action: 'Start an agent case',
 			},
 		],
@@ -64,7 +64,7 @@ export const agentFields: INodeProperties[] = [
 		required: true,
 		default: '',
 		description:
-			'A published Operator agent. If the list is empty, paste the agent ID from its page in Finn. Choose from the list, or specify an ID using an <a href="https://docs.n8n.io/code/expressions/">expression</a>.',
+			'A published Operator agent. If the list is empty, paste the agent ID from its page in AGNB. Choose from the list, or specify an ID using an <a href="https://docs.n8n.io/code/expressions/">expression</a>.',
 		displayOptions: startCase,
 	},
 	{
@@ -73,7 +73,7 @@ export const agentFields: INodeProperties[] = [
 		type: 'string',
 		required: true,
 		default: '',
-		description: 'The Finn contact the agent works on',
+		description: 'The AGNB contact the agent works on',
 		displayOptions: startCase,
 	},
 	{
@@ -108,7 +108,7 @@ export const agentFields: INodeProperties[] = [
 				name: 'title',
 				type: 'string',
 				default: '',
-				description: 'Shown on the case in Finn',
+				description: 'Shown on the case in AGNB',
 			},
 		],
 	},
