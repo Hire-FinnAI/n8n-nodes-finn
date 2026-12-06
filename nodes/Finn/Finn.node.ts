@@ -9,6 +9,7 @@ import type {
 	INodeTypeDescription,
 } from 'n8n-workflow';
 import { NodeApiError, NodeConnectionTypes, NodeOperationError } from 'n8n-workflow';
+import { createHash } from 'crypto';
 
 import { contactFields, contactOperations } from './ContactDescription';
 import { agentFields, agentOperations, noteFields, noteOperations } from './NoteAgentDescription';
@@ -158,7 +159,16 @@ async function run(this: IExecuteFunctions, resource: string, operation: string,
 		if (present(extra.title)) body.title = extra.title;
 		const data = keyValues(extra.data);
 		if (Object.keys(data).length) body.data = data;
-		const response = await finnRequest.call(this, 'POST', `/agents/${id(agentId)}/cases`, { body });
+		// G-447: a retry (node retry-on-fail or a re-run execution) of the same start must not open a second case and
+		// a second call ladder. Same agent, contact, title and data on the same UTC day give the same key.
+		const key = createHash('sha256')
+			.update(JSON.stringify([agentId, body, new Date().toISOString().slice(0, 10)]))
+			.digest('hex')
+			.slice(0, 40);
+		const response = await finnRequest.call(this, 'POST', `/agents/${id(agentId)}/cases`, {
+			body,
+			headers: { 'Idempotency-Key': `n8n-case-${key}` },
+		});
 		// A held start (202) waits for a person in Finn to approve it.
 		if (response.statusCode === 202 && response.body.status === 'pending_approval') {
 			return [{ ...response.body, result: 'pending_approval' }];
