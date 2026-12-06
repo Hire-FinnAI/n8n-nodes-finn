@@ -1,6 +1,6 @@
 {
   "name": "n8n-nodes-finn",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "description": "n8n community nodes for your workspace: contacts, notes, Operator agents and instant webhook triggers through the workspace public API v1.",
   "keywords": [
     "n8n-community-node-package",
