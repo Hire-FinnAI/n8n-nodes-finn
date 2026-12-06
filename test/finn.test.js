@@ -186,6 +186,8 @@ test('agent: starts a case for the contact with title and data', async () => {
 	const [[item]] = await run(ctx);
 	assert.deepEqual(ctx.calls[0].body, { subject: { type: 'contact', ref: 'c1' }, title: 'Follow up', data: { course: 'MSc' } });
 	assert.equal(item.json.result, 'opened');
+	// G-447: a key derived from agent + input, so a retry replays instead of opening a second case.
+	assert.match(ctx.calls[0].headers['Idempotency-Key'], /^n8n-case-[0-9a-f]{40}$/);
 	done(ctx);
 });
 
