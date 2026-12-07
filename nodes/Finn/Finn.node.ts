@@ -13,6 +13,7 @@ import { createHash } from 'crypto';
 
 import { contactFields, contactOperations } from './ContactDescription';
 import { agentFields, agentOperations, noteFields, noteOperations } from './NoteAgentDescription';
+import { campaignFields, campaignOperations } from './CampaignDescription';
 import { errorOf, finnRequest, flatContact, keyValues, tagList } from './GenericFunctions';
 
 // Keeps Finn's API errors (with their HTTP context) as they are; anything else becomes a NodeOperationError.
@@ -46,7 +47,7 @@ export class Finn implements INodeType {
 		group: ['transform'],
 		version: 1,
 		subtitle: '={{$parameter["operation"] + ": " + $parameter["resource"]}}',
-		description: 'Work with contacts, notes and Operator agents in your workspace',
+		description: 'Work with contacts, notes, Operator agents and calling campaigns in your workspace',
 		defaults: { name: 'Workspace' },
 		usableAsTool: true,
 		inputs: [NodeConnectionTypes.Main],
@@ -60,6 +61,7 @@ export class Finn implements INodeType {
 				noDataExpression: true,
 				options: [
 					{ name: 'Agent', value: 'agent' },
+					{ name: 'Campaign', value: 'campaign' },
 					{ name: 'Contact', value: 'contact' },
 					{ name: 'Note', value: 'note' },
 				],
@@ -71,6 +73,8 @@ export class Finn implements INodeType {
 			...noteFields,
 			...agentOperations,
 			...agentFields,
+			...campaignOperations,
+			...campaignFields,
 		],
 	};
 
@@ -93,6 +97,17 @@ export class Finn implements INodeType {
 					if (!response.body.has_more || !cursor) break;
 				}
 				return out;
+			},
+			// R4b D1: running campaigns that take new people (open: true).
+			async getOpenCampaigns(this: ILoadOptionsFunctions): Promise<INodePropertyOptions[]> {
+				const response = await finnRequest.call(this, 'GET', '/deployments', { qs: { limit: 100 }, allow: [403, 404] });
+				if (response.statusCode >= 400) return [];
+				return ((response.body.data as IDataObject[]) || [])
+					.filter((d) => d.open === true)
+					.map((d) => ({
+						name: `${String(d.id).slice(0, 8)} (${String(d.status || 'open')}, since ${String(d.created_at || '').slice(0, 10)})`,
+						value: String(d.id),
+					}));
 			},
 		},
 	};
@@ -174,6 +189,33 @@ async function run(this: IExecuteFunctions, resource: string, operation: string,
 			return [{ ...response.body, result: 'pending_approval' }];
 		}
 		return [response.body];
+	}
+
+	if (resource === 'campaign' && operation === 'addContact') {
+		const campaignId = String(this.getNodeParameter('campaignId', i)).trim();
+		const extra = this.getNodeParameter('additionalFields', i, {}) as IDataObject;
+		const contact: IDataObject = { phone: String(this.getNodeParameter('phone', i)).trim() };
+		if (present(extra.countryCode)) contact.country_code = String(extra.countryCode).trim();
+		if (present(extra.name)) contact.name = String(extra.name).trim();
+		const variables = keyValues(extra.variables);
+		if (Object.keys(variables).length) contact.variables = variables;
+		// A retry (retry-on-fail or a re-run) of the same add is answered once; the campaign also calls each person
+		// at most once, whatever the key.
+		const key = createHash('sha256').update(JSON.stringify([campaignId, contact])).digest('hex').slice(0, 40);
+		const response = await finnRequest.call(this, 'POST', `/deployments/${id(campaignId)}/contacts`, {
+			body: { contacts: [contact] },
+			headers: { 'Idempotency-Key': `n8n-campaign-contact-${key}` },
+		});
+		if (response.body.status === 'pending_approval') return [{ ...response.body, result: 'pending_approval' }];
+		const d = (response.body.data as IDataObject) || {};
+		const queued = Number(d.queued ?? 0);
+		return [{
+			campaign_id: d.deployment_id ?? campaignId,
+			result: queued > 0 ? 'queued' : 'already_in_campaign',
+			queued,
+			duplicates: Number(d.duplicates ?? 0),
+			paused: d.paused === true,
+		}];
 	}
 
 	throw new NodeOperationError(this.getNode(), `Unsupported operation "${operation}" for "${resource}".`, {

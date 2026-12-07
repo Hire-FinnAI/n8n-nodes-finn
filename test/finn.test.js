@@ -246,3 +246,50 @@ test('errors: 401 and missing scope carry a fix-it hint; continueOnFail keeps go
 	assert.deepEqual(items[0].json, { error: 'Slow down' });
 	assert.equal(items[1].json.id, 'c1');
 });
+
+// R4b D1: add a person to a running open campaign.
+const CAMP = '0e8a4c71-9b2d-4f36-a5e1-7c3d9b2f6a10';
+const queuedBody = (q = 1, dup = 0) => ({ success: true, data: { deployment_id: CAMP, received: 1, queued: q, duplicates: dup, paused: false } });
+
+test('campaign: adds the person with country code, name and variables; keyed per campaign + person', async () => {
+	const params = {
+		resource: 'campaign',
+		operation: 'addContact',
+		campaignId: ` ${CAMP} `,
+		phone: ' 9812345678 ',
+		additionalFields: { countryCode: '91', name: 'Asha', variables: { field: [{ key: 'company', value: 'Acme' }] } },
+	};
+	const ctx = fakeContext({ params, routes: [{ method: 'POST', path: `/deployments/${CAMP}/contacts`, status: 202, body: queuedBody() }] });
+	const [[item]] = await run(ctx);
+	assert.deepEqual(ctx.calls[0].body, { contacts: [{ phone: '9812345678', country_code: '91', name: 'Asha', variables: { company: 'Acme' } }] });
+	assert.match(ctx.calls[0].headers['Idempotency-Key'], /^n8n-campaign-contact-[0-9a-f]{40}$/);
+	assert.deepEqual(item.json, { campaign_id: CAMP, result: 'queued', queued: 1, duplicates: 0, paused: false });
+	done(ctx);
+
+	const again = fakeContext({ params, routes: [{ method: 'POST', path: `/deployments/${CAMP}/contacts`, status: 202, body: queuedBody(0, 1) }] });
+	const [[item2]] = await run(again);
+	assert.equal(again.calls[0].headers['Idempotency-Key'], ctx.calls[0].headers['Idempotency-Key']);
+	assert.equal(item2.json.result, 'already_in_campaign');
+});
+
+test('campaign: held (pending_approval) and refused (409 fixed list) answers', async () => {
+	const params = { resource: 'campaign', operation: 'addContact', campaignId: CAMP, phone: '+14155550100', additionalFields: {} };
+	const held = fakeContext({ params, routes: [{ method: 'POST', path: `/deployments/${CAMP}/contacts`, status: 202, body: { status: 'pending_approval', approve_url: 'https://x' } }] });
+	const [[item]] = await run(held);
+	assert.equal(item.json.result, 'pending_approval');
+
+	const fixed = fakeContext({ params, routes: [{ method: 'POST', path: `/deployments/${CAMP}/contacts`, status: 409, body: { error: { code: 'campaign_not_dynamic', message: 'This campaign has a fixed list.' } } }] });
+	await assert.rejects(run(fixed), /fixed list/);
+});
+
+test('campaign dropdown: only open campaigns; a 403 gives an empty list', async () => {
+	const ctx = fakeContext({
+		routes: [{ method: 'GET', path: '/deployments', body: { data: [
+			{ id: CAMP, status: 'active', open: true, created_at: '2026-12-07T09:00:00Z' },
+			{ id: 'x2', status: 'active', open: false },
+		] } }],
+	});
+	assert.deepEqual(await node.methods.loadOptions.getOpenCampaigns.call(ctx), [{ name: '0e8a4c71 (active, since 2026-12-07)', value: CAMP }]);
+	const off = fakeContext({ routes: [{ method: 'GET', path: '/deployments', status: 403, body: { error: 'forbidden' } }] });
+	assert.deepEqual(await node.methods.loadOptions.getOpenCampaigns.call(off), []);
+});
