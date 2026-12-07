@@ -18,6 +18,7 @@ Status: local only. Not pushed to any remote, not published to npm, not submitte
 | Finn | Contact › Search | `GET /contacts?q=&stage=&tag=&kind=&page=&page_size=` |
 | Finn | Note › Add | `POST /contacts/{id}/notes` |
 | Finn | Agent › Start Case | `POST /agents/{id}/cases` with `subject = {type: "contact", ref}`; agent list from `GET /agents` |
+| Finn | Campaign › Add Contact | `POST /deployments/{id}/contacts` with one person (phone, country code, name, variables) into a running open campaign; list = `GET /deployments` where `open` |
 
 The credential is an API key plus a base URL (default `https://api.hirefinn.ai/v1`). Every request sends `Authorization: Bearer wsk_live_…` (older keys: `finn_live_…`; both work, the node never checks the prefix) and `Api-Version: 2026-11-01` (the API still accepts the older `Finn-Version` name). The credential test is `GET /contacts?page_size=1`.
 
