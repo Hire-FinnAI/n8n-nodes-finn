@@ -12,7 +12,7 @@ export class FinnApi implements ICredentialType {
 
 	displayName = 'Workspace API';
 
-	documentationUrl = 'https://hirefinn.ai';
+	documentationUrl = 'https://www.allgasnobrakes.ai';
 
 	icon = 'file:finn.svg' as const;
 
@@ -32,7 +32,7 @@ export class FinnApi implements ICredentialType {
 			displayName: 'Base URL',
 			name: 'baseUrl',
 			type: 'string',
-			default: 'https://api.hirefinn.ai/v1',
+			default: 'https://api.allgasnobrakes.ai/v1',
 			description: 'The workspace public API v1. Change it only for staging or a self-hosted gateway.',
 		},
 	];

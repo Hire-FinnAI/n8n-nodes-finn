@@ -1,6 +1,6 @@
 # n8n-nodes-finn
 
-n8n community nodes for [finn](https://hirefinn.ai). They work through Finn's public API v1 and use an organization API key. They mirror the Finn Zapier app (`finn-zapier`).
+n8n community nodes for [finn](https://www.allgasnobrakes.ai). They work through Finn's public API v1 and use an organization API key. They mirror the Finn Zapier app (`finn-zapier`).
 
 Status: local only. Not pushed to any remote, not published to npm, not submitted to n8n.
 
@@ -20,7 +20,7 @@ Status: local only. Not pushed to any remote, not published to npm, not submitte
 | Finn | Agent › Start Case | `POST /agents/{id}/cases` with `subject = {type: "contact", ref}`; agent list from `GET /agents` |
 | Finn | Campaign › Add Contact | `POST /deployments/{id}/contacts` with one person (phone, country code, name, variables) into a running open campaign; list = `GET /deployments` where `open` |
 
-The credential is an API key plus a base URL (default `https://api.hirefinn.ai/v1`). Every request sends `Authorization: Bearer wsk_live_…` (older keys: `finn_live_…`; both work, the node never checks the prefix) and `Api-Version: 2026-11-01` (the API still accepts the older `Finn-Version` name). The credential test is `GET /contacts?page_size=1`.
+The credential is an API key plus a base URL (default `https://api.allgasnobrakes.ai/v1`). Every request sends `Authorization: Bearer wsk_live_…` (older keys: `finn_live_…`; both work, the node never checks the prefix) and `Api-Version: 2026-11-01` (the API still accepts the older `Finn-Version` name). The credential test is `GET /contacts?page_size=1`.
 
 The Finn node sets `usableAsTool`, so an n8n AI Agent can use it as a tool.
 
@@ -77,7 +77,7 @@ Then restart n8n. The Finn Trigger needs a public webhook URL that Finn can reac
    - Settle the `author`, `homepage` and `license` fields in `package.json`.
    - Replace the placeholder `finn.svg` icons (in `credentials/`, `nodes/Finn/` and `nodes/FinnTrigger/`) with the real logo.
    - Run the n8n linter (`npx @n8n/node-cli lint`, or the `eslint-plugin-n8n-nodes-base` rules from the starter) and fix what it finds.
-2. **Test against real Finn:** use a real key on an org with `v1_webhooks` on. Activate a Finn Trigger, check that one endpoint appears in Finn, then deactivate it and check that the endpoint is gone. Confirm `api.hirefinn.ai/v1` answers; the OpenAPI spec says `/api/v1`.
+2. **Test against real Finn:** use a real key on an org with `v1_webhooks` on. Activate a Finn Trigger, check that one endpoint appears in Finn, then deactivate it and check that the endpoint is gone. Confirm `api.allgasnobrakes.ai/v1` answers; the OpenAPI spec says `/api/v1`.
 3. **Ship `form.submitted`:** merge and deploy backend #637 first, or remove the Form Submitted option before publishing.
 4. **Create the GitHub repo:** create it under the Finn org, add it as a remote, and push. Then add `repository` and `bugs` URLs to `package.json`, because the n8n verification checks them.
 5. **Publish to npm:** run `npm login` with the Finn npm account, then `npm publish --access public`. The name must start with `n8n-nodes-` and the keywords must include `n8n-community-node-package`; both are already set.
