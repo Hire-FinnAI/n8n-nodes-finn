@@ -11,7 +11,7 @@ import type {
 } from 'n8n-workflow';
 import { NodeApiError } from 'n8n-workflow';
 
-export const DEFAULT_BASE_URL = 'https://api.hirefinn.ai/v1';
+export const DEFAULT_BASE_URL = 'https://api.allgasnobrakes.ai/v1';
 
 type FinnContext = IExecuteFunctions | ILoadOptionsFunctions | IHookFunctions | IWebhookFunctions;
 

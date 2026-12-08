@@ -16,7 +16,7 @@ test('credential sends the bearer key and Api-Version (not Finn-Version), and te
 	assert.deepEqual(cred.test.request.qs, { page_size: 1 });
 	assert.match(cred.test.request.baseURL, /\$credentials\.baseUrl/);
 	const base = cred.properties.find((p) => p.name === 'baseUrl');
-	assert.equal(base.default, 'https://api.hirefinn.ai/v1');
+	assert.equal(base.default, 'https://api.allgasnobrakes.ai/v1');
 	assert.equal(cred.properties.find((p) => p.name === 'apiKey').typeOptions.password, true);
 });
 
