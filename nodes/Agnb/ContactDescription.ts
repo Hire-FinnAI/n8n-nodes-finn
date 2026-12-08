@@ -29,7 +29,7 @@ export const contactOperations: INodeProperties[] = [
 	},
 ];
 
-// Fields Finn's PATCH /contacts/{id} takes. Shared by Create or Update and Update.
+// Fields the API's PATCH /contacts/{id} takes. Shared by Create or Update and Update.
 const writableFields: INodeProperties[] = [
 	{
 		displayName: 'Custom Fields',

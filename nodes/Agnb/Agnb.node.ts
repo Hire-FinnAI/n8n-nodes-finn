@@ -14,9 +14,9 @@ import { createHash } from 'crypto';
 import { contactFields, contactOperations } from './ContactDescription';
 import { agentFields, agentOperations, noteFields, noteOperations } from './NoteAgentDescription';
 import { campaignFields, campaignOperations } from './CampaignDescription';
-import { errorOf, finnRequest, flatContact, keyValues, tagList } from './GenericFunctions';
+import { errorOf, agnbRequest, flatContact, keyValues, tagList } from './GenericFunctions';
 
-// Keeps Finn's API errors (with their HTTP context) as they are; anything else becomes a NodeOperationError.
+// Keeps the API errors (with their HTTP context) as they are; anything else becomes a NodeOperationError.
 const nodeError = (node: INode, error: unknown, itemIndex: number) =>
 	error instanceof NodeApiError || error instanceof NodeOperationError
 		? error
@@ -39,11 +39,11 @@ export const patchBody = (fields: IDataObject): IDataObject => {
 	return body;
 };
 
-export class Finn implements INodeType {
+export class Agnb implements INodeType {
 	description: INodeTypeDescription = {
 		displayName: 'Workspace',
-		name: 'finn',
-		icon: 'file:finn.svg',
+		name: 'agnb',
+		icon: 'file:agnb.svg',
 		group: ['transform'],
 		version: 1,
 		subtitle: '={{$parameter["operation"] + ": " + $parameter["resource"]}}',
@@ -52,7 +52,7 @@ export class Finn implements INodeType {
 		usableAsTool: true,
 		inputs: [NodeConnectionTypes.Main],
 		outputs: [NodeConnectionTypes.Main],
-		credentials: [{ name: 'finnApi', required: true }],
+		credentials: [{ name: 'agnbApi', required: true }],
 		properties: [
 			{
 				displayName: 'Resource',
@@ -87,7 +87,7 @@ export class Finn implements INodeType {
 				for (let page = 0; page < 5; page++) {
 					const qs: IDataObject = { limit: 100 };
 					if (cursor) qs.cursor = cursor;
-					const response = await finnRequest.call(this, 'GET', '/agents', { qs, allow: [403, 404] });
+					const response = await agnbRequest.call(this, 'GET', '/agents', { qs, allow: [403, 404] });
 					if (response.statusCode >= 400) break;
 					for (const a of (response.body.data as IDataObject[]) || []) {
 						const name = String(a.name || a.title || a.id);
@@ -100,7 +100,7 @@ export class Finn implements INodeType {
 			},
 			// R4b D1: running campaigns that take new people (open: true).
 			async getOpenCampaigns(this: ILoadOptionsFunctions): Promise<INodePropertyOptions[]> {
-				const response = await finnRequest.call(this, 'GET', '/deployments', { qs: { limit: 100 }, allow: [403, 404] });
+				const response = await agnbRequest.call(this, 'GET', '/deployments', { qs: { limit: 100 }, allow: [403, 404] });
 				if (response.statusCode >= 400) return [];
 				return ((response.body.data as IDataObject[]) || [])
 					.filter((d) => d.open === true)
@@ -146,13 +146,13 @@ async function run(this: IExecuteFunctions, resource: string, operation: string,
 			if (!Object.keys(body).length) {
 				throw new NodeOperationError(this.getNode(), 'Fill in at least one field to update.', { itemIndex: i });
 			}
-			const response = await finnRequest.call(this, 'PATCH', `/contacts/${id(contactId)}`, { body });
+			const response = await agnbRequest.call(this, 'PATCH', `/contacts/${id(contactId)}`, { body });
 			return [flatContact(response.body.contact)];
 		}
 
 		if (operation === 'get') {
 			const contactId = this.getNodeParameter('contactId', i) as string;
-			const response = await finnRequest.call(this, 'GET', `/contacts/${id(contactId)}`);
+			const response = await agnbRequest.call(this, 'GET', `/contacts/${id(contactId)}`);
 			return [flatContact(response.body.contact)];
 		}
 
@@ -162,7 +162,7 @@ async function run(this: IExecuteFunctions, resource: string, operation: string,
 	if (resource === 'note' && operation === 'add') {
 		const contactId = this.getNodeParameter('contactId', i) as string;
 		const text = this.getNodeParameter('text', i) as string;
-		const response = await finnRequest.call(this, 'POST', `/contacts/${id(contactId)}/notes`, { body: { text } });
+		const response = await agnbRequest.call(this, 'POST', `/contacts/${id(contactId)}/notes`, { body: { text } });
 		return [{ contact_id: contactId, ...((response.body.note as IDataObject) || response.body) }];
 	}
 
@@ -180,11 +180,11 @@ async function run(this: IExecuteFunctions, resource: string, operation: string,
 			.update(JSON.stringify([agentId, body, new Date().toISOString().slice(0, 10)]))
 			.digest('hex')
 			.slice(0, 40);
-		const response = await finnRequest.call(this, 'POST', `/agents/${id(agentId)}/cases`, {
+		const response = await agnbRequest.call(this, 'POST', `/agents/${id(agentId)}/cases`, {
 			body,
 			headers: { 'Idempotency-Key': `n8n-case-${key}` },
 		});
-		// A held start (202) waits for a person in Finn to approve it.
+		// A held start (202) waits for a person in the workspace to approve it.
 		if (response.statusCode === 202 && response.body.status === 'pending_approval') {
 			return [{ ...response.body, result: 'pending_approval' }];
 		}
@@ -202,7 +202,7 @@ async function run(this: IExecuteFunctions, resource: string, operation: string,
 		// A retry (retry-on-fail or a re-run) of the same add is answered once; the campaign also calls each person
 		// at most once, whatever the key.
 		const key = createHash('sha256').update(JSON.stringify([campaignId, contact])).digest('hex').slice(0, 40);
-		const response = await finnRequest.call(this, 'POST', `/deployments/${id(campaignId)}/contacts`, {
+		const response = await agnbRequest.call(this, 'POST', `/deployments/${id(campaignId)}/contacts`, {
 			body: { contacts: [contact] },
 			headers: { 'Idempotency-Key': `n8n-campaign-contact-${key}` },
 		});
@@ -223,7 +223,7 @@ async function run(this: IExecuteFunctions, resource: string, operation: string,
 	});
 }
 
-// Finn keys contacts by phone. Create first; Finn answers 409 contact_exists with the existing contact's id, and
+// The API keys contacts by phone. Create first; the API answers 409 contact_exists with the existing contact's id, and
 // then the same fields are written with PATCH.
 async function createOrUpdate(this: IExecuteFunctions, i: number): Promise<IDataObject> {
 	const phone = String(this.getNodeParameter('phone', i)).trim();
@@ -235,7 +235,7 @@ async function createOrUpdate(this: IExecuteFunctions, i: number): Promise<IData
 	if (present(fields.kind)) createBody.kind = fields.kind;
 	if (all.custom_fields) createBody.custom_fields = all.custom_fields;
 
-	const create = await finnRequest.call(this, 'POST', '/contacts', { body: createBody, allow: [409] });
+	const create = await agnbRequest.call(this, 'POST', '/contacts', { body: createBody, allow: [409] });
 
 	let contactId: string;
 	let contact: IDataObject | undefined;
@@ -244,7 +244,7 @@ async function createOrUpdate(this: IExecuteFunctions, i: number): Promise<IData
 	if (create.statusCode === 409) {
 		const { code, message } = errorOf(409, create.body);
 		const err = create.body.error as IDataObject | undefined;
-		// Finn's v1 errors carry extra context in error.fields ({ field: 'contact_id', value }); older bodies had it flat.
+		// The API's v1 errors carry extra context in error.fields ({ field: 'contact_id', value }); older bodies had it flat.
 		const extras = err && typeof err === 'object' && Array.isArray(err.fields) ? (err.fields as IDataObject[]) : [];
 		const existing =
 			create.body.contact_id ||
@@ -268,7 +268,7 @@ async function createOrUpdate(this: IExecuteFunctions, i: number): Promise<IData
 
 	if (Object.keys(patch).length || !contact) {
 		const hasPatch = Object.keys(patch).length > 0;
-		const response = await finnRequest.call(this, hasPatch ? 'PATCH' : 'GET', `/contacts/${id(contactId)}`, {
+		const response = await agnbRequest.call(this, hasPatch ? 'PATCH' : 'GET', `/contacts/${id(contactId)}`, {
 			...(hasPatch ? { body: patch } : {}),
 		});
 		contact = response.body.contact as IDataObject;
@@ -288,7 +288,7 @@ async function search(this: IExecuteFunctions, i: number): Promise<IDataObject[]
 
 	const out: IDataObject[] = [];
 	for (let page = 1; out.length < limit; page++) {
-		const response = await finnRequest.call(this, 'GET', '/contacts', { qs: { ...qs, page } });
+		const response = await agnbRequest.call(this, 'GET', '/contacts', { qs: { ...qs, page } });
 		const contacts = (response.body.contacts as IDataObject[]) || [];
 		for (const c of contacts) {
 			if (out.length >= limit) break;

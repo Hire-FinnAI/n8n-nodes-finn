@@ -2,12 +2,12 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { FinnApi, FINN_API_VERSION } = require('../dist/credentials/FinnApi.credentials');
+const { AgnbApi, API_VERSION } = require('../dist/credentials/AgnbApi.credentials');
 
 test('credential sends the bearer key and Api-Version (not Finn-Version), and tests with GET /contacts?page_size=1', () => {
-	const cred = new FinnApi();
-	assert.equal(cred.name, 'finnApi');
-	assert.equal(FINN_API_VERSION, '2026-11-01');
+	const cred = new AgnbApi();
+	assert.equal(cred.name, 'agnbApi');
+	assert.equal(API_VERSION, '2026-11-01');
 	assert.equal(cred.authenticate.properties.headers.Authorization, '=Bearer {{$credentials.apiKey}}');
 	assert.equal(cred.authenticate.properties.headers['Api-Version'], '2026-11-01');
 	assert.equal(cred.authenticate.properties.headers['Finn-Version'], undefined);
@@ -27,11 +27,11 @@ test('package.json n8n block points at the built files', () => {
 	assert.ok(pkg.keywords.includes('n8n-community-node-package'));
 	assert.equal(pkg.peerDependencies['n8n-workflow'], '*');
 	for (const f of [...pkg.n8n.credentials, ...pkg.n8n.nodes]) assert.ok(fs.existsSync(path.join(__dirname, '..', f)), f);
-	assert.ok(fs.existsSync(path.join(__dirname, '..', 'dist/nodes/Finn/finn.svg')));
+	assert.ok(fs.existsSync(path.join(__dirname, '..', 'dist/nodes/Agnb/agnb.svg')));
 });
 
 test('brand wave 3 P1: the API key placeholder shows wsk_live_ and names older finn_live_ keys; no prefix check', () => {
-	const key = new FinnApi().properties.find((p) => p.name === 'apiKey');
+	const key = new AgnbApi().properties.find((p) => p.name === 'apiKey');
 	assert.match(key.placeholder, /^wsk_live_/);
 	assert.match(key.placeholder, /finn_live_/);
 	assert.equal(key.typeOptions.regex, undefined);

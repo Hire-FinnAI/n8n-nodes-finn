@@ -9,10 +9,10 @@ import type {
 } from 'n8n-workflow';
 import { NodeConnectionTypes } from 'n8n-workflow';
 
-import { finnRequest, flatContact, signatureValid, webhookHeader } from '../Finn/GenericFunctions';
+import { agnbRequest, flatContact, signatureValid, webhookHeader } from '../Agnb/GenericFunctions';
 
-// The trigger rides Finn's outbound webhooks: activating a workflow adds one webhook endpoint for the chosen events,
-// deactivating deletes it. The org needs the v1_webhooks feature and the key the admin:webhooks scope; Finn allows
+// The trigger rides the API's outbound webhooks: activating a workflow adds one webhook endpoint for the chosen events,
+// deactivating deletes it. The org needs the v1_webhooks feature and the key the admin:webhooks scope; the API allows
 // 5 endpoints per org, and n8n's "listen for test event" uses one while it listens.
 
 export const EVENTS = ['contact.created', 'contact.stage_changed', 'lead.created', 'form.submitted'];
@@ -44,7 +44,7 @@ export const shapeEvent = (body: IDataObject): IDataObject => {
 	}
 
 	if (body.event === 'form.submitted') {
-		// When a public form lands on a contact Finn already had (trust "claimed_existing"), Finn withholds the
+		// When a public form lands on a contact the API already had (trust "claimed_existing"), the API withholds the
 		// answers: the item still comes through, with answers_withheld true and no answers.
 		const form = (data.form || {}) as IDataObject;
 		const answers = (Array.isArray(form.answers) ? form.answers : []) as IDataObject[];
@@ -70,11 +70,11 @@ export const shapeEvent = (body: IDataObject): IDataObject => {
 	return row;
 };
 
-export class FinnTrigger implements INodeType {
+export class AgnbTrigger implements INodeType {
 	description: INodeTypeDescription = {
 		displayName: 'Workspace Trigger',
-		name: 'finnTrigger',
-		icon: 'file:finn.svg',
+		name: 'agnbTrigger',
+		icon: 'file:agnb.svg',
 		group: ['trigger'],
 		version: 1,
 		subtitle: '={{$parameter["events"].join(", ")}}',
@@ -82,7 +82,7 @@ export class FinnTrigger implements INodeType {
 		defaults: { name: 'Workspace Trigger' },
 		inputs: [],
 		outputs: [NodeConnectionTypes.Main],
-		credentials: [{ name: 'finnApi', required: true }],
+		credentials: [{ name: 'agnbApi', required: true }],
 		webhooks: [
 			{
 				name: 'default',
@@ -131,7 +131,7 @@ export class FinnTrigger implements INodeType {
 				const staticData = this.getWorkflowStaticData('node');
 				const id = staticData.webhookId as string | undefined;
 				if (!id) return false;
-				const response = await finnRequest.call(this, 'GET', `/webhook_endpoints/${encodeURIComponent(id)}`, {
+				const response = await agnbRequest.call(this, 'GET', `/webhook_endpoints/${encodeURIComponent(id)}`, {
 					allow: [404],
 				});
 				if (response.statusCode === 404) {
@@ -143,7 +143,7 @@ export class FinnTrigger implements INodeType {
 				if (response.body.url !== this.getNodeWebhookUrl('default') || want !== have) {
 					// Settings changed since the endpoint was made: drop it so create() makes a fresh one, rather than
 					// leaving an orphan that counts against the 5-endpoint limit.
-					await finnRequest.call(this, 'DELETE', `/webhook_endpoints/${encodeURIComponent(id)}`, { allow: [404] });
+					await agnbRequest.call(this, 'DELETE', `/webhook_endpoints/${encodeURIComponent(id)}`, { allow: [404] });
 					clearStatic(staticData);
 					return false;
 				}
@@ -152,8 +152,8 @@ export class FinnTrigger implements INodeType {
 
 			async create(this: IHookFunctions): Promise<boolean> {
 				const events = this.getNodeParameter('events') as string[];
-				const response = await finnRequest.call(this, 'POST', '/webhook_endpoints', {
-					// Finn can require an Idempotency-Key on create; a fresh one per activation, so an endpoint deleted
+				const response = await agnbRequest.call(this, 'POST', '/webhook_endpoints', {
+					// The API can require an Idempotency-Key on create; a fresh one per activation, so an endpoint deleted
 					// earlier is never replayed.
 					headers: { 'Idempotency-Key': `n8n-${randomUUID()}` },
 					body: { url: this.getNodeWebhookUrl('default') as string, events, enabled: true },
@@ -168,8 +168,8 @@ export class FinnTrigger implements INodeType {
 				const staticData = this.getWorkflowStaticData('node');
 				const id = staticData.webhookId as string | undefined;
 				if (id) {
-					// Already gone (deleted in Finn) is fine.
-					await finnRequest.call(this, 'DELETE', `/webhook_endpoints/${encodeURIComponent(id)}`, { allow: [404] });
+					// Already gone (deleted in the workspace) is fine.
+					await agnbRequest.call(this, 'DELETE', `/webhook_endpoints/${encodeURIComponent(id)}`, { allow: [404] });
 				}
 				clearStatic(staticData);
 				return true;

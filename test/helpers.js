@@ -2,10 +2,10 @@
 
 const assert = require('node:assert/strict');
 
-const BASE = 'https://api.test.finn/v1';
+const BASE = 'https://api.test.agnb/v1';
 
 /**
- * A fake n8n node context. `routes` is the HTTP Finn answers, in order: { method, path, status, body, headers }.
+ * A fake n8n node context. `routes` is the HTTP the API answers, in order: { method, path, status, body, headers }.
  * Every request goes through helpers.httpRequestWithAuthentication, as in n8n; nothing touches the network.
  */
 const fakeContext = ({ params = {}, items = [{ json: {} }], routes = [], staticData = {}, continueOnFail = false, webhook = {} } = {}) => {
@@ -17,9 +17,9 @@ const fakeContext = ({ params = {}, items = [{ json: {} }], routes = [], staticD
 		queue,
 		staticData,
 		responseLog,
-		getNode: () => ({ name: 'Finn', type: 'n8n-nodes-finn.finn', typeVersion: 1, parameters: {} }),
+		getNode: () => ({ name: 'Agnb', type: 'n8n-nodes-agnb.agnb', typeVersion: 1, parameters: {} }),
 		getCredentials: async (name) => {
-			assert.equal(name, 'finnApi');
+			assert.equal(name, 'agnbApi');
 			return { apiKey: 'finn_live_test', baseUrl: `${BASE}/` };
 		},
 		getInputData: () => items,
@@ -45,7 +45,7 @@ const fakeContext = ({ params = {}, items = [{ json: {} }], routes = [], staticD
 		helpers: {
 			returnJsonArray: (rows) => rows.map((json) => ({ json })),
 			httpRequestWithAuthentication: async function (credentialType, options) {
-				assert.equal(credentialType, 'finnApi');
+				assert.equal(credentialType, 'agnbApi');
 				calls.push(options);
 				const next = queue.shift();
 				assert.ok(next, `unexpected request ${options.method} ${options.url}`);
