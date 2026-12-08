@@ -13,15 +13,15 @@ import { NodeApiError } from 'n8n-workflow';
 
 export const DEFAULT_BASE_URL = 'https://api.allgasnobrakes.ai/v1';
 
-type FinnContext = IExecuteFunctions | ILoadOptionsFunctions | IHookFunctions | IWebhookFunctions;
+type AgnbContext = IExecuteFunctions | ILoadOptionsFunctions | IHookFunctions | IWebhookFunctions;
 
-export interface FinnResponse {
+export interface AgnbResponse {
 	statusCode: number;
 	body: IDataObject;
 	headers: IDataObject;
 }
 
-export interface FinnRequestOptions {
+export interface AgnbRequestOptions {
 	body?: IDataObject;
 	qs?: IDataObject;
 	headers?: IDataObject;
@@ -29,7 +29,7 @@ export interface FinnRequestOptions {
 	allow?: number[];
 }
 
-// Finn answers errors as { error: "code", message } or { error: { code, message, required_scope } }.
+// The API answers errors as { error: "code", message } or { error: { code, message, required_scope } }.
 export const errorOf = (statusCode: number, raw: unknown): { code: string; message: string; requiredScope?: string } => {
 	let body = raw as IDataObject | string | undefined;
 	if (typeof body === 'string') {
@@ -49,7 +49,7 @@ export const errorOf = (statusCode: number, raw: unknown): { code: string; messa
 	return { code: String(code), message: String(message), requiredScope };
 };
 
-/** A plain-language hint for the Finn errors a workflow builder can fix themselves. */
+/** A plain-language hint for the API errors a workflow builder can fix themselves. */
 const hintFor = (statusCode: number, code: string, requiredScope?: string, retryAfter?: string): string | undefined => {
 	if (statusCode === 401) return 'Your API key was refused. Create a new key in your workspace under Settings › API keys.';
 	if (code === 'insufficient_scope')
@@ -60,13 +60,13 @@ const hintFor = (statusCode: number, code: string, requiredScope?: string, retry
 	return undefined;
 };
 
-export async function finnRequest(
-	this: FinnContext,
+export async function agnbRequest(
+	this: AgnbContext,
 	method: IHttpRequestMethods,
 	path: string,
-	options: FinnRequestOptions = {},
-): Promise<FinnResponse> {
-	const credentials = await this.getCredentials('finnApi');
+	options: AgnbRequestOptions = {},
+): Promise<AgnbResponse> {
+	const credentials = await this.getCredentials('agnbApi');
 	const base = String(credentials.baseUrl || DEFAULT_BASE_URL).replace(/\/+$/, '');
 	const request: IHttpRequestOptions = {
 		method,
@@ -79,7 +79,7 @@ export async function finnRequest(
 	if (options.qs) request.qs = options.qs;
 	if (options.headers) request.headers = options.headers;
 
-	const response = (await this.helpers.httpRequestWithAuthentication.call(this, 'finnApi', request)) as {
+	const response = (await this.helpers.httpRequestWithAuthentication.call(this, 'agnbApi', request)) as {
 		statusCode: number;
 		body: unknown;
 		headers?: IDataObject;

@@ -5,16 +5,16 @@ import type {
 	INodeProperties,
 } from 'n8n-workflow';
 
-export const FINN_API_VERSION = '2026-11-01';
+export const API_VERSION = '2026-11-01';
 
-export class FinnApi implements ICredentialType {
-	name = 'finnApi';
+export class AgnbApi implements ICredentialType {
+	name = 'agnbApi';
 
 	displayName = 'Workspace API';
 
 	documentationUrl = 'https://www.allgasnobrakes.ai';
 
-	icon = 'file:finn.svg' as const;
+	icon = 'file:agnb.svg' as const;
 
 	properties: INodeProperties[] = [
 		{
@@ -44,7 +44,7 @@ export class FinnApi implements ICredentialType {
 				Authorization: '=Bearer {{$credentials.apiKey}}',
 				// Neutral header name. The API still accepts Finn-Version, but a request that
 				// sends both with different values is refused, so only Api-Version is sent.
-				'Api-Version': FINN_API_VERSION,
+				'Api-Version': API_VERSION,
 				Accept: 'application/json',
 			},
 		},

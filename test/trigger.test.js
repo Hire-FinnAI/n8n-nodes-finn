@@ -3,11 +3,11 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const crypto = require('crypto');
-const { FinnTrigger, shapeEvent } = require('../dist/nodes/FinnTrigger/FinnTrigger.node');
-const { signatureValid, webhookHeader } = require('../dist/nodes/Finn/GenericFunctions');
+const { AgnbTrigger, shapeEvent } = require('../dist/nodes/AgnbTrigger/AgnbTrigger.node');
+const { signatureValid, webhookHeader } = require('../dist/nodes/Agnb/GenericFunctions');
 const { fakeContext, done } = require('./helpers');
 
-const node = new FinnTrigger();
+const node = new AgnbTrigger();
 const hooks = node.webhookMethods.default;
 const HOOK_URL = 'https://n8n.example.com/webhook/abc/webhook';
 const SECRET = 'whsec_test';
@@ -44,7 +44,7 @@ test('create: webhooks off for the org explains the v1_webhooks feature', async 
 	await assert.rejects(hooks.create.call(ctx), (e) => /v1_webhooks/.test(e.description));
 });
 
-test('checkExists: none stored, gone in Finn, settings changed, or the same', async () => {
+test('checkExists: none stored, gone in the workspace, settings changed, or the same', async () => {
 	assert.equal(await hooks.checkExists.call(fakeContext({ params: { events: ['contact.created'] } })), false);
 
 	const gone = fakeContext({
